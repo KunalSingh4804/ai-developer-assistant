@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Lint and build
+        run: npm run check
+
+      - name: Verify backend health endpoint
+        run: |
+          cp backend/.env.example backend/.env
+          (cd backend && node src/server.js > backend.log 2>&1 &) 
+          for i in {1..20}; do
+            if curl -fsS http://localhost:5000/api/health >/dev/null; then
+              echo "Backend health check passed"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Backend failed to become healthy"
+          cat backend/backend.log
+          exit 1
+        env:
+          MONGODB_URI: mongodb://localhost:27017/ai-developer-assistant-test
+          JWT_SECRET: ci-test-secret
