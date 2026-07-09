@@ -19,7 +19,9 @@ export default function App() {
   const useHashRouter = String(import.meta.env.VITE_USE_HASH_ROUTER || '').toLowerCase() === 'true';
   const RouterComponent = useHashRouter ? HashRouter : BrowserRouter;
   const baseUrl = import.meta.env.BASE_URL || '/';
-  const basename = baseUrl === '/' ? undefined : baseUrl.replace(/\/$/, '');
+  const basename = useHashRouter
+    ? undefined
+    : (baseUrl === '/' ? undefined : baseUrl.replace(/\/$/, ''));
 
   return (
     <ErrorBoundary>
