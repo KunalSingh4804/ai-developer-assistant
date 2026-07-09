@@ -27,7 +27,7 @@ export default function ChatPage() {
     <ErrorBoundary>
       <div className="space-y-4">
         <div className="rounded-3xl border border-slate-800 bg-slate-900/70 p-6">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="text-sm text-cyan-400">Team Chat</p>
               <h2 className="mt-2 text-2xl font-semibold text-white">Real-time messaging</h2>
@@ -39,7 +39,7 @@ export default function ChatPage() {
           </div>
         </div>
 
-        <div className="flex h-[calc(100vh-280px)] flex-col rounded-2xl border border-slate-800 bg-slate-900/70">
+        <div className="flex h-[calc(100dvh-260px)] min-h-105 flex-col rounded-2xl border border-slate-800 bg-slate-900/70 sm:h-[calc(100dvh-280px)]">
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {messages.length === 0 ? (
               <p className="text-center text-sm text-slate-500 py-8">No messages yet. Say hello to your team!</p>
@@ -49,7 +49,7 @@ export default function ChatPage() {
                 return (
                   <div key={msg.id || i} className={clsx('flex', isOwn ? 'justify-end' : 'justify-start')}>
                     <div className={clsx(
-                      'max-w-[70%] rounded-2xl px-4 py-2.5',
+                      'max-w-[85%] rounded-2xl px-4 py-2.5 sm:max-w-[70%]',
                       isOwn ? 'bg-cyan-600/20 text-white' : 'bg-slate-800 text-slate-200',
                     )}>
                       {!isOwn && <p className="text-xs font-medium text-cyan-400">{msg.username}</p>}
@@ -68,7 +68,7 @@ export default function ChatPage() {
           </div>
 
           <form onSubmit={handleSend} className="border-t border-slate-800 p-4">
-            <div className="flex gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row">
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -80,7 +80,7 @@ export default function ChatPage() {
               <button
                 type="submit"
                 disabled={!connected || !input.trim()}
-                className="rounded-xl bg-cyan-600 px-4 py-2.5 text-white hover:bg-cyan-500 disabled:opacity-50"
+                className="rounded-xl bg-cyan-600 px-4 py-2.5 text-white hover:bg-cyan-500 disabled:opacity-50 sm:w-auto"
                 aria-label="Send message"
               >
                 <Send size={18} />

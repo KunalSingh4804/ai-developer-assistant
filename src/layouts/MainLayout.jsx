@@ -42,7 +42,7 @@ export default function MainLayout() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <div className="mx-auto flex max-w-7xl flex-col lg:flex-row">
-        <aside className="w-full border-b border-slate-800 bg-slate-900/70 p-4 lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:border-b-0 lg:border-r lg:p-6">
+        <aside className="w-full border-b border-slate-800 bg-slate-900/70 p-3 sm:p-4 lg:sticky lg:top-0 lg:h-screen lg:w-72 lg:border-b-0 lg:border-r lg:p-6">
           <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-3">
             <div className="rounded-xl bg-cyan-500/15 p-2 text-cyan-400">
               <Bot size={20} aria-hidden="true" />
@@ -53,7 +53,7 @@ export default function MainLayout() {
             </div>
           </div>
 
-          <nav className="mt-6 space-y-1" aria-label="Main navigation">
+          <nav className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:mt-6 lg:block lg:space-y-1" aria-label="Main navigation">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -63,7 +63,7 @@ export default function MainLayout() {
                   end={item.path === '/'}
                   className={({ isActive }) =>
                     clsx(
-                      'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition',
+                      'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm transition lg:gap-3 lg:px-3 lg:py-2.5',
                       isActive ? 'bg-cyan-500/15 text-cyan-300' : 'text-slate-400 hover:bg-slate-800 hover:text-white',
                     )
                   }
@@ -75,7 +75,7 @@ export default function MainLayout() {
             })}
           </nav>
 
-          <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-950/70 p-4">
+          <div className="mt-6 hidden rounded-2xl border border-slate-800 bg-slate-950/70 p-4 lg:block">
             <div className="flex items-center gap-2 text-sm text-slate-300">
               <FolderKanban size={16} className="text-cyan-400" aria-hidden="true" />
               Connected repos
@@ -87,10 +87,10 @@ export default function MainLayout() {
 
         <main className="flex-1">
           <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-900/80 backdrop-blur-sm px-4 py-4 sm:px-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
               <div>
-                <p className="text-sm uppercase tracking-[0.32em] text-cyan-400">Developer command center</p>
-                <h1 className="text-xl font-semibold text-white">AI-assisted delivery at a glance</h1>
+                <p className="text-xs uppercase tracking-[0.18em] text-cyan-400 sm:text-sm sm:tracking-[0.32em]">Developer command center</p>
+                <h1 className="text-lg font-semibold text-white sm:text-xl">AI-assisted delivery at a glance</h1>
               </div>
               <div className="flex items-center gap-3">
                 <div className="relative">

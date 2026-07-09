@@ -27,7 +27,7 @@ export default function NotificationPanel({ onClose }) {
   };
 
   return (
-    <div className="absolute right-0 top-full z-50 mt-2 w-80 rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl">
+    <div className="fixed inset-x-3 top-16 z-50 w-auto max-w-sm rounded-2xl border border-slate-800 bg-slate-900 shadow-2xl sm:absolute sm:inset-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
       <div className="flex items-center justify-between border-b border-slate-800 p-4">
         <h3 className="font-semibold text-white">Notifications</h3>
         <div className="flex gap-2">
@@ -47,7 +47,7 @@ export default function NotificationPanel({ onClose }) {
           </button>
         </div>
       </div>
-      <div className="max-h-80 overflow-y-auto p-2">
+      <div className="max-h-[65vh] overflow-y-auto p-2 sm:max-h-80">
         {notifications.length === 0 ? (
           <p className="p-4 text-center text-sm text-slate-500">No notifications</p>
         ) : (

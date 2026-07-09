@@ -16,7 +16,7 @@ function StatCard({ title, value, subtitle, icon: Icon, color = 'cyan' }) {
         <p className="text-sm text-slate-400">{title}</p>
         {Icon && <Icon size={18} className={colors[color]} aria-hidden="true" />}
       </div>
-      <p className="mt-2 text-3xl font-semibold text-white">{value}</p>
+      <p className="mt-2 text-2xl font-semibold text-white sm:text-3xl">{value}</p>
       <p className={`mt-1 text-sm ${colors[color]}`}>{subtitle}</p>
     </div>
   );
@@ -89,13 +89,13 @@ export default function DashboardPage() {
         </section>
 
         <section className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
-          <div className="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-cyan-950/40 p-6">
-            <div className="flex items-center justify-between">
+          <div className="rounded-3xl border border-slate-800 bg-linear-to-br from-slate-900 via-slate-900 to-cyan-950/40 p-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm text-cyan-400">Live productivity pulse</p>
-                <h2 className="mt-1 text-xl font-semibold text-white">Your team is shipping faster than last week</h2>
+                <h2 className="mt-1 text-lg font-semibold text-white sm:text-xl">Your team is shipping faster than last week</h2>
               </div>
-              <div className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-sm text-emerald-300">
+              <div className="inline-flex w-fit rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-sm text-emerald-300">
                 All systems go
               </div>
             </div>
