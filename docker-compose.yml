@@ -38,7 +38,7 @@ services:
     container_name: ada-frontend
     restart: unless-stopped
     ports:
-      - "5173:5173"
+      - "5173:80"
     environment:
       VITE_API_URL: http://localhost:5000
     depends_on:

@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_URL = import.meta.env.VITE_API_URL || '';
 const PUBLIC_DEMO_TOKEN_PREFIX = 'public-demo-';
 const PUBLIC_DEMO_KEY = 'ada_public_demo_state_v1';
 

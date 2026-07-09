@@ -11,14 +11,112 @@ import { DEMO_USER_ID, getDemoUserResponse } from '../utils/demoUser.js';
 
 const router = Router();
 
-function buildClientRedirect(path) {
-  const normalized = path?.startsWith('/') ? path : `/${path || ''}`;
-  return `${config.clientUrl}${normalized}`;
+function normalizePath(path) {
+  return path?.startsWith('/') ? path : `/${path || ''}`;
 }
 
 function withQuery(path, query) {
   const separator = path.includes('?') ? '&' : '?';
   return `${path}${separator}${query}`;
+}
+
+function isLoopbackHost(hostname) {
+  if (!hostname) return false;
+  const host = hostname.toLowerCase();
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+}
+
+function getRequestOrigin(req) {
+  const forwardedProto = req.get('x-forwarded-proto');
+  const forwardedHost = req.get('x-forwarded-host');
+
+  if (forwardedProto && forwardedHost) {
+    const proto = forwardedProto.split(',')[0].trim();
+    const host = forwardedHost.split(',')[0].trim();
+    return `${proto}://${host}`;
+  }
+
+  return `${req.protocol}://${req.get('host')}`;
+}
+
+function getEffectiveCallbackUrl(req) {
+  const configured = config.github.callbackUrl;
+  if (!configured) return `${getRequestOrigin(req)}/api/auth/github/callback`;
+
+  try {
+    const configuredUrl = new URL(configured);
+    if (isLoopbackHost(configuredUrl.hostname)) {
+      const requestUrl = new URL(getRequestOrigin(req));
+      if (!isLoopbackHost(requestUrl.hostname)) {
+        return `${requestUrl.origin}/api/auth/github/callback`;
+      }
+    }
+    return configured;
+  } catch {
+    return `${getRequestOrigin(req)}/api/auth/github/callback`;
+  }
+}
+
+function getClientOriginFromReferer(req) {
+  const referer = req.get('referer');
+  if (!referer) return null;
+
+  try {
+    const refererUrl = new URL(referer);
+    return refererUrl.origin;
+  } catch {
+    return null;
+  }
+}
+
+function encodeOAuthState(state) {
+  return Buffer.from(JSON.stringify(state)).toString('base64url');
+}
+
+function decodeOAuthState(encodedState) {
+  if (!encodedState) return null;
+  try {
+    const decoded = Buffer.from(String(encodedState), 'base64url').toString('utf8');
+    return JSON.parse(decoded);
+  } catch {
+    return null;
+  }
+}
+
+function getEffectiveClientUrl(req, state) {
+  const stateOrigin = state?.clientOrigin;
+  if (stateOrigin) {
+    try {
+      const parsed = new URL(stateOrigin);
+      return parsed.origin;
+    } catch {
+      // Fall through to configured/runtime defaults.
+    }
+  }
+
+  const configuredClient = config.clientUrl;
+  if (!configuredClient) return getRequestOrigin(req);
+
+  try {
+    const configuredUrl = new URL(configuredClient);
+    if (isLoopbackHost(configuredUrl.hostname)) {
+      const runtimeClientOrigin = getClientOriginFromReferer(req);
+      if (runtimeClientOrigin) {
+        const runtimeUrl = new URL(runtimeClientOrigin);
+        if (!isLoopbackHost(runtimeUrl.hostname)) {
+          return runtimeUrl.origin;
+        }
+      }
+    }
+
+    return configuredClient;
+  } catch {
+    return getRequestOrigin(req);
+  }
+}
+
+function buildClientRedirect(clientUrl, path) {
+  return `${clientUrl}${normalizePath(path)}`;
 }
 
 function hasValidGitHubOAuthConfig() {
@@ -36,24 +134,29 @@ function hasValidGitHubOAuthConfig() {
   );
 }
 
-router.get('/status', (_req, res) => {
+router.get('/status', (req, res) => {
   res.json({
     success: true,
     githubOAuthConfigured: hasValidGitHubOAuthConfig(),
-    callbackUrl: config.github.callbackUrl,
+    callbackUrl: getEffectiveCallbackUrl(req),
     clientUrl: config.clientUrl,
   });
 });
 
 router.get('/github', (req, res) => {
   if (!hasValidGitHubOAuthConfig()) {
-    return res.redirect(buildClientRedirect(withQuery(config.clientLoginPath, 'demo=true')));
+    const clientUrl = getEffectiveClientUrl(req);
+    return res.redirect(buildClientRedirect(clientUrl, withQuery(config.clientLoginPath, 'demo=true')));
   }
+
+  const callbackUrl = getEffectiveCallbackUrl(req);
+  const clientOrigin = getClientOriginFromReferer(req);
 
   const params = new URLSearchParams({
     client_id: config.github.clientId,
-    redirect_uri: config.github.callbackUrl,
+    redirect_uri: callbackUrl,
     scope: 'read:user user:email repo',
+    ...(clientOrigin ? { state: encodeOAuthState({ clientOrigin }) } : {}),
   });
 
   res.redirect(`https://github.com/login/oauth/authorize?${params}`);
@@ -66,8 +169,11 @@ router.get(
       throw new AppError('GitHub OAuth is not configured. Use demo mode or set valid GitHub credentials.', 400);
     }
 
-    const { code } = req.query;
+    const { code, state } = req.query;
     if (!code) throw new AppError('Authorization code missing', 400);
+
+    const decodedState = decodeOAuthState(state);
+    const clientUrl = getEffectiveClientUrl(req, decodedState);
 
     const { accessToken, profile } = await exchangeGitHubCode(code);
 
@@ -103,7 +209,7 @@ router.get(
         maxAge: 7 * 24 * 60 * 60 * 1000,
       });
 
-      res.redirect(buildClientRedirect(withQuery(config.clientAuthSuccessPath, 'auth=success')));
+      res.redirect(buildClientRedirect(clientUrl, withQuery(config.clientAuthSuccessPath, 'auth=success')));
       return;
     }
 
@@ -130,7 +236,7 @@ router.get(
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
-    res.redirect(buildClientRedirect(withQuery(config.clientAuthSuccessPath, 'auth=success')));
+    res.redirect(buildClientRedirect(clientUrl, withQuery(config.clientAuthSuccessPath, 'auth=success')));
   }),
 );
 
