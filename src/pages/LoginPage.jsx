@@ -21,7 +21,7 @@ export default function LoginPage() {
         const status = await api.getAuthStatus();
         if (mounted) setGithubOAuthConfigured(Boolean(status.githubOAuthConfigured));
       } catch {
-        if (mounted) setGithubOAuthConfigured(false);
+        if (mounted) setGithubOAuthConfigured(null);
       }
     }
 
@@ -66,7 +66,8 @@ export default function LoginPage() {
 
       loginGitHub();
     } catch {
-      addToast('Unable to verify GitHub OAuth configuration. Please try again.', 'error');
+      addToast('Unable to verify OAuth pre-check. Continuing to GitHub sign-in.', 'warning');
+      loginGitHub();
     } finally {
       setGithubLoading(false);
     }
